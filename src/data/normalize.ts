@@ -169,7 +169,11 @@ export function normalizeOccupation(rows: RawRow[]): Occupation[] {
         platform: toStr(pick(i, "Platform")),
         paidBy: toStr(pick(i, "PaidBy", "Paid By")),
         notes: toStr(pick(i, "Notes")),
-        month: toStr(pick(i, "Month")),
+        // עמודת Month — מקור האמת היחיד לשיוך ההזמנה לחודש. מפוענחת כתאריך (Date
+        // object / Excel serial / מחרוזת ISO) קודם, עם נפילה חזרה לטקסט הגולמי
+        // אם היא לא ניתנת לפרסור כתאריך (למשל "ינואר 2026") — אותה שיטה בדיוק
+        // כמו עמודת Month ב-Extras/Expenses.
+        month: toISODate(pick(i, "Month")) ?? (toStr(pick(i, "Month")) || null),
         commission: toNum(pick(i, "commission", "Commission")),
       };
     })

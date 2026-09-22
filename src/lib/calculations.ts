@@ -38,10 +38,22 @@ export const defaultFilters: Filters = {
  * מפתח חודש לכל סוג רשומה — מקור אמת יחיד. כל מקום במערכת (פילטרים, KPI,
  * גרפים, טבלאות, P&L) חייב לקרוא לפונקציות האלה ולא לשכפל את הלוגיקה.
  *
- *   הזמנות (occupation)      -> Check-in Date בלבד (לא Check-out, לא Month)
- *   הכנסות נוספות (Extras)   -> עמודת Month (לא Date)
- *   הוצאות (Expenses + One-time expenses) -> BillingDate (עמודה I), לא InvoiceDate/PaymentDate
- *   תחזוקה (Maintence)       -> Date
+ * *** כלל שיוך-חודש (עדכון) — עמודת Month היא מקור האמת היחיד לשיוך
+ * רשומה לחודש, בכל גיליון שיש בו עמודת Month כזו. אין נפילה חזרה
+ * (fallback) לעמודת תאריך אחרת, ואין הסקה/המצאה של חודש: ***
+ *
+ *   הזמנות (occupation)      -> עמודת Month בלבד (לא Check-in, לא Check-out)
+ *   הכנסות נוספות (Extras)   -> עמודת Month בלבד (לא Date)
+ *   הוצאות (Expenses + One-time expenses) -> עמודת Month בלבד (לא BillingDate/InvoiceDate/PaymentDate)
+ *   תחזוקה (Maintence)       -> Date (יוצא מן הכלל: לגיליון Maintence אין עמודת Month במקור;
+ *                                אין עמודת תאריך אחרת לשייך ממנה, ואסור להמציא חודש)
+ *
+ * הערה: זהו שיוך-החודש המשמש את הפילטר הגלובלי "חודש" ואת כל החישובים/
+ * הגרפים/הטבלאות שנגזרים ממנו (filterDataSet). לשונית "השוואת תקופות"
+ * (filterDataSetByRange/dailySeriesForRange) ממשיכה להשתמש בשדות התאריך
+ * המדויקים (Check-in/BillingDate/Month-as-date/Date) לצורך סינון לפי טווח
+ * ימים מדויק (שבוע/7/30 ימים/טווח מותאם אישית) — טווח כזה לא ניתן לביטוי
+ * ע"י עמודת Month בלבד (שמזהה רק חודש קלנדרי, לא יום ספציפי בתוכו).
  */
 /** מחזיר את המועמד הראשון שהוא תאריך תקין (לא null וניתן לפרסור) */
 function firstValidISO(...vals: (string | null)[]): string | null {
@@ -53,9 +65,10 @@ function firstValidISO(...vals: (string | null)[]): string | null {
   return null;
 }
 
-// --- מפתחי תאריך גולמי (ISO) לפי סוג רשומה — אותו מקור אמת ששיוך-חודש
-// (occMonth וכו') ושיוך-טווח-תאריכים (להשוואת תקופות) שניהם נשענים עליו,
-// כדי שלא תהיה אף פעם אפשרות לשתי לוגיקות שיוך תאריך שונות לאותו סוג רשומה. ---
+// --- מפתחי תאריך גולמי (ISO) לפי סוג רשומה — משמשים אך ורק את
+// filterDataSetByRange/dailySeriesForRange (לשונית "השוואת תקופות"), לצורך
+// סינון מדויק לפי טווח ימים. אינם משמשים עוד את שיוך-החודש (עמודת Month
+// בלבד — ראו occMonth/extraMonth/expenseMonth/oneTimeExpenseMonth למטה). ---
 export function occDate(o: Occupation): string | null {
   return o.checkInDate;
 }
@@ -69,19 +82,23 @@ export function maintDate(m: Maintenance): string | null {
   return m.date;
 }
 
+// --- שיוך-חודש (Month column בלבד) — מקור האמת היחיד לפילטר הגלובלי
+// "חודש" ולכל חישוב/גרף/טבלה שנגזר ממנו. אין נפילה חזרה לעמודת תאריך אחרת. ---
 export function occMonth(o: Occupation): string | null {
-  return monthKey(occDate(o));
+  return monthKey(firstValidISO(o.month));
 }
 export function extraMonth(e: Extra): string | null {
-  return monthKey(extraDate(e));
+  return monthKey(firstValidISO(e.month));
 }
 export function expenseMonth(e: Expense): string | null {
-  return monthKey(expenseDate(e));
+  return monthKey(firstValidISO(e.month));
 }
-// הוצאות חד-פעמיות — אותה לוגיקת תאריך (BillingDate קודם), נשמר כפונקציה נפרדת כי מדובר במאגר נפרד
+// הוצאות חד-פעמיות — אותה לוגיקה (עמודת Month בלבד), נשמר כפונקציה נפרדת כי מדובר במאגר נפרד
 export function oneTimeExpenseMonth(e: Expense): string | null {
-  return monthKey(expenseDate(e));
+  return monthKey(firstValidISO(e.month));
 }
+// תחזוקה — יוצא מן הכלל: אין עמודת Month בגיליון Maintence במקור, לכן
+// ממשיכים להשתמש ב-Date (העמודה היחידה הקיימת) ולא ממציאים שיוך חודש.
 export function maintMonth(m: Maintenance): string | null {
   return monthKey(maintDate(m));
 }

@@ -33,7 +33,7 @@ export function FilterBar({ showPlatform = true }: { showPlatform?: boolean }) {
   }, [data.occupation]);
 
   // כל חילוץ מפתח-חודש עובר דרך אותן פונקציות בדיוק כמו filterDataSet/החישובים —
-  // כדי שהפילטר, הטבלאות והגרפים תמיד יסכימו על אותו שיוך חודש (Check-in / Month / BillingDate).
+  // כדי שהפילטר, הטבלאות והגרפים תמיד יסכימו על אותו שיוך חודש (עמודת Month בלבד).
   const { years, monthsByYear } = useMemo(() => {
     const keys = new Set<string>();
     for (const o of data.occupation) {

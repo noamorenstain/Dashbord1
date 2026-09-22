@@ -47,7 +47,7 @@ export interface Occupation {
   platform: string; // Platform
   paidBy: string; // PaidBy
   notes: string; // Notes
-  month: string; // Month (טקסט חודש)
+  month: string | null; // Month — מקור האמת היחיד לשיוך ההזמנה לחודש (ראו occMonth ב-calculations.ts)
   commission: number; // commission (סכום העמלה)
 }
 

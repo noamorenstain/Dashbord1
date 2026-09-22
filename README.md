@@ -176,25 +176,41 @@ Rooms, Properties) — לא מהגיליונות המוכנים (Pivot / P&L) ש
 החישוב (`oneTimeExpensesPaid/Full/Left`, `oneTimeExpensesByCategory`) — לא
 רק בתצוגה.
 
-### שיוך רשומה לחודש/תאריך — מקור אמת יחיד
+### שיוך רשומה לחודש — עמודת Month בלבד (מקור אמת יחיד)
 
-כל שיוך של רשומה לחודש (לצורך פילטור, קיבוץ וסיכומים) וכל שיוך לתאריך
-מדויק (לצורך "השוואת תקופות") עוברים דרך אותו זוג פונקציות ייעודיות
-לכל סוג גיליון, ב-`src/lib/calculations.ts` — אין שכפול של לוגיקת התאריך
-במקום אחר (כולל פס הפילטרים, טבלאות, גרפים, השוואת תקופות ויעדים):
+**כלל-העל:** שיוך רשומה לחודש (לצורך הפילטר הגלובלי "חודש", KPI-ים, גרפים,
+טבלאות, P&L, יעדים חודשיים — כל מקום שמסנן/מקבץ/מחשב "לפי חודש") נעשה **אך
+ורק** לפי עמודת ה-`Month` בגיליון המקור, כפי שהיא מופיעה בקובץ. אין נפילה
+חזרה (fallback) לעמודת תאריך אחרת, ואין הסקה/המצאה של חודש מתוך עמודת
+תאריך כלשהי. פונקציות שיוך-החודש נמצאות ב-`src/lib/calculations.ts` — אין
+שכפול של הלוגיקה הזו במקום אחר (כולל פס הפילטרים, טבלאות, גרפים, יעדים):
 
-| גיליון | פונקציית תאריך גולמי | פונקציית מפתח-חודש | שדה קובע |
-|---|---|---|---|
-| occupation (הזמנות) | `occDate` | `occMonth` | `Check-in Date` בלבד (גם אם ה-`Check-out` בחודש הבא) |
-| Extras (הכנסות נוספות) | `extraDate` | `extraMonth` | עמודת `Month`, עם נפילה חזרה (fallback) ל-`Date` אם `Month` חסר |
-| Expenses (הוצאות שוטפות) | `expenseDate` | `expenseMonth` | `BillingDate`, עם נפילה חזרה ל-`Month` ואז ל-`InvoiceDate` |
-| One-time expenses | `expenseDate` | `oneTimeExpenseMonth` | אותה לוגיקה בדיוק כמו Expenses (אותה פונקציית תאריך גולמי) |
-| Maintence (תחזוקה) | `maintDate` | `maintMonth` | `Date` בלבד |
+| גיליון | פונקציית מפתח-חודש | שדה קובע |
+|---|---|---|
+| occupation (הזמנות) | `occMonth` | עמודת `Month` בלבד (לא `Check-in`/`Check-out`) |
+| Extras (הכנסות נוספות) | `extraMonth` | עמודת `Month` בלבד (לא `Date`) |
+| Expenses (הוצאות שוטפות) | `expenseMonth` | עמודת `Month` בלבד (לא `BillingDate`/`InvoiceDate`/`PaymentDate`) |
+| One-time expenses | `oneTimeExpenseMonth` | עמודת `Month` בלבד (אותה לוגיקה בדיוק כמו Expenses) |
+| Maintence (תחזוקה) | `maintMonth` | `Date` — **יוצא מן הכלל**: אין עמודת `Month` בגיליון Maintence במקור, אין עמודת תאריך אחרת לשייך ממנה, ואסור להמציא חודש |
 
-`filterDataSetByRange` (המשמשת את "השוואת תקופות") משתמשת באותן פונקציות
-תאריך גולמי בדיוק (`occDate`/`extraDate`/`expenseDate`/`maintDate`) — רק
-בודקת השתייכות לטווח תאריכים מדויק במקום התאמת מפתח-חודש — כך שאין אף
-פעם שתי לוגיקות שיוך-תאריך שונות לאותו סוג רשומה.
+### שיוך רשומה לתאריך מדויק — ל"השוואת תקופות" בלבד
+
+לשונית "השוואת תקופות" (`filterDataSetByRange`/`dailySeriesForRange`)
+עובדת על טווחי ימים מדויקים (שבוע, 7/30 הימים האחרונים, רבעון, טווח
+מותאם אישית) שלא ניתנים לביטוי ע"י עמודת `Month` בלבד (שמזהה רק חודש
+קלנדרי, לא יום ספציפי בתוכו). לכן ממשיכה להשתמש בפונקציות תאריך-גולמי
+ייעודיות (`occDate`/`extraDate`/`expenseDate`/`maintDate`), שלא השתנו:
+
+| גיליון | פונקציית תאריך גולמי | שדה קובע |
+|---|---|---|
+| occupation | `occDate` | `Check-in Date` בלבד |
+| Extras | `extraDate` | עמודת `Month`, עם נפילה חזרה ל-`Date` אם `Month` חסר |
+| Expenses / One-time expenses | `expenseDate` | `BillingDate`, עם נפילה חזרה ל-`Month` ואז ל-`InvoiceDate` |
+| Maintence | `maintDate` | `Date` בלבד |
+
+חשוב: אלה **שתי לוגיקות שונות בכוונה** — שיוך-חודש (לפילטר הגלובלי) לעומת
+שיוך-לתאריך-מדויק (להשוואת תקופות) — ולא שכפול של אותו כלל. כל אחת
+מרוכזת במקום אחד משלה ב-`calculations.ts`.
 
 > **טיפול בשגיאות הכתיב שבקובץ** (ב-`normalize.ts`): המערכת מזהה גם
 > `ProperyName`, `Commision %`, `Maintence`, `InvocieDate`, ו-`occupation`

@@ -134,7 +134,10 @@ function buildOccupation(): Occupation[] {
           platform,
           paidBy: pickOne(PAID_BY),
           notes: "",
-          month: mo.label,
+          // עמודת Month היא מקור האמת לשיוך-חודש (ראו occMonth ב-calculations.ts) —
+          // נשמרת כתאריך ISO של תחילת החודש, כמו ביתר הגיליונות, ולא כתווית טקסט
+          // חופשית (mo.label), כדי שתהיה ניתנת לפרסור בדיוק כמו בקובץ ה-Excel האמיתי.
+          month: new Date(Date.UTC(mo.y, mo.m - 1, 1)).toISOString(),
           commission,
         });
       }
