@@ -61,6 +61,21 @@ export function fmtDateTime(d: Date | null): string {
   });
 }
 
+const DAY_MS = 86400000;
+
+/**
+ * חצות UTC (במילישניות) של היום הקלנדרי שהופיע ב-Excel.
+ * הטעינה מפיקה חצות UTC ("2026-01-05") או חצות מקומית ("1/5/26"), לפי עיצוב
+ * התא. בקריאה לפי UTC בלבד, חצות מקומית בישראל נופלת על היום הקודם.
+ */
+export function calendarDayUTC(iso: string | null): number | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  const t = d.getTime();
+  if (isNaN(t)) return null;
+  return t % DAY_MS === 0 ? t : Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
 /** מפתח חודש YYYY-MM מתוך ISO */
 export function monthKey(iso: string | null): string | null {
   if (!iso) return null;

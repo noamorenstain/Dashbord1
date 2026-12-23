@@ -37,16 +37,16 @@ export function PropertiesPage() {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800">נכסים</h2>
-        <p className="text-slate-400 text-sm">פירוט הנכסים, החדרים ועמלות הפלטפורמות</p>
+        <h2 className="page-title">נכסים</h2>
+        <p className="page-subtitle">פירוט הנכסים, החדרים ועמלות הפלטפורמות</p>
       </div>
       <FilterBar showPlatform={false} />
 
       <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
         {summaries.map((s) => (
-          <div key={s.propertyId} className="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-4">
+          <div key={s.propertyId} className="panel p-4">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-slate-800">{s.propertyName}</h3>
               <ProfitStatusBadge status={s.status} />

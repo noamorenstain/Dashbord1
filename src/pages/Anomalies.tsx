@@ -25,10 +25,10 @@ export function AnomaliesPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800">חריגות ובעיות בנתונים</h2>
-        <p className="text-slate-400 text-sm">המערכת רק מציגה התראות — היא לעולם לא מתקנת או משלימה נתונים</p>
+        <h2 className="page-title">חריגות ובעיות בנתונים</h2>
+        <p className="page-subtitle">המערכת רק מציגה התראות — היא לעולם לא מתקנת או משלימה נתונים</p>
       </div>
       <FilterBar />
 
@@ -56,7 +56,7 @@ export function AnomaliesPage() {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-slate-800">{a.title}</span>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-white/70 border border-slate-200">{a.category}</span>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-surface border border-slate-200">{a.category}</span>
                   </div>
                   <p className="text-sm text-slate-600 mt-0.5">{a.detail}</p>
                 </div>

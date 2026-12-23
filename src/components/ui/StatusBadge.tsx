@@ -16,7 +16,7 @@ export function Badge({
     blue: "bg-brand-100 text-brand-700",
   } as const;
   return (
-    <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${map[tone]}`}>
+    <span className={`inline-block px-2 py-0.5 rounded-md text-xs font-medium ${map[tone]}`}>
       {text}
     </span>
   );

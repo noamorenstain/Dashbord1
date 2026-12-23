@@ -91,9 +91,9 @@ function KpiCompareCard({
 }) {
   const change = calcChange(current, previous);
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-4">
+    <div className="panel p-4">
       <p className="text-slate-500 text-sm">{label}</p>
-      <p className="text-2xl font-bold text-slate-800 mt-1">{format(current)}</p>
+      <p className="num text-right text-xl sm:text-[1.625rem] leading-tight font-semibold text-slate-800 mt-2">{format(current)}</p>
       <div className="flex items-center justify-between mt-2">
         <p className="text-xs text-slate-400">
           קודם: {format(previous)} · הפרש {change.diff >= 0 ? "+" : ""}
@@ -109,7 +109,11 @@ export function ComparisonPage() {
   const { data } = useData();
   const { filters, setFilter } = useFilters();
 
-  const today = useMemo(() => new Date(), []);
+  // היום לפי השעון המקומי, כחצות UTC כמו כל הטווחים. אחרת, עד 02:00-03:00 בישראל "היום" הוא עדיין אתמול
+  const today = useMemo(() => {
+    const now = new Date();
+    return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  }, []);
   const [mode, setMode] = useState<ComparisonMode>("mom");
   const [year, setYear] = useState(today.getUTCFullYear());
   const [month1, setMonth1] = useState(today.getUTCMonth() + 1);
@@ -269,14 +273,14 @@ export function ComparisonPage() {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800">השוואת תקופות</h2>
-        <p className="text-slate-400 text-sm">ביצועים לאורך זמן — נכס בודד או כל הנכסים</p>
+        <h2 className="page-title">השוואת תקופות</h2>
+        <p className="page-subtitle">ביצועים לאורך זמן — נכס בודד או כל הנכסים</p>
       </div>
 
       {/* בקרות: נכס + מצב השוואה + בורר תקופה ספציפי */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200/70 px-4 py-3 flex flex-wrap items-end gap-3">
+      <div className="panel px-4 py-3 flex flex-wrap items-end gap-3">
         <Select label="נכס" value={filters.propertyId} options={propertyOptions} onChange={(v) => setFilter({ propertyId: v })} />
         <Select label="סוג השוואה" value={mode} options={MODE_OPTIONS} onChange={(v) => setMode(v as ComparisonMode)} />
 
@@ -315,20 +319,20 @@ export function ComparisonPage() {
         )}
         {mode === "custom" && (
           <>
-            <label className="flex flex-col gap-1 text-xs">
+            <label className="flex flex-col gap-1.5 text-xs">
               <span className="text-slate-500">מתאריך</span>
-              <input type="date" value={customStart} max={customEnd} onChange={(e) => setCustomStart(e.target.value)} className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-300" />
+              <input type="date" value={customStart} max={customEnd} onChange={(e) => setCustomStart(e.target.value)} className="field" />
             </label>
-            <label className="flex flex-col gap-1 text-xs">
+            <label className="flex flex-col gap-1.5 text-xs">
               <span className="text-slate-500">עד תאריך</span>
-              <input type="date" value={customEnd} min={customStart} max={toDateInputValue(today)} onChange={(e) => setCustomEnd(e.target.value)} className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-300" />
+              <input type="date" value={customEnd} min={customStart} max={toDateInputValue(today)} onChange={(e) => setCustomEnd(e.target.value)} className="field" />
             </label>
           </>
         )}
       </div>
 
       {/* תווית התקופות שמושוות בפועל */}
-      <div className="bg-brand-50 border border-brand-100 rounded-2xl px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+      <div className="bg-brand-50 border border-brand-100 rounded-xl px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
         <span><strong className="text-brand-700">תקופה נוכחית:</strong> {pair.currentLabel} ({daysC} ימים)</span>
         <span><strong className="text-slate-500">תקופה קודמת:</strong> {pair.previousLabel} ({daysP} ימים)</span>
       </div>
@@ -338,7 +342,7 @@ export function ComparisonPage() {
 
       {/* KPI פיננסיים */}
       <div>
-        <h3 className="text-sm font-semibold text-slate-500 mb-2">מדדים פיננסיים</h3>
+        <h3 className="section-title mb-3">מדדים פיננסיים</h3>
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
           <KpiCompareCard label="הכנסות" current={revC} previous={revP} polarity="up-good" format={fmtEUR} />
           <KpiCompareCard label="הוצאות תפעוליות" current={expC} previous={expP} polarity="down-good" format={fmtEUR} />
@@ -370,7 +374,7 @@ export function ComparisonPage() {
 
       {/* KPI תפעוליים */}
       <div>
-        <h3 className="text-sm font-semibold text-slate-500 mb-2">מדדים תפעוליים</h3>
+        <h3 className="section-title mb-3">מדדים תפעוליים</h3>
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
           <KpiCompareCard label="מספר הזמנות" current={bookingsC} previous={bookingsP} polarity="up-good" format={fmtNum} />
           <KpiCompareCard label="לילות תפוסים" current={nightsC} previous={nightsP} polarity="up-good" format={fmtNum} />

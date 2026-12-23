@@ -21,10 +21,7 @@ export function ConnectionBadge() {
 
   if (status.source === "upload" && status.ok) {
     return (
-      <Pill className="bg-emerald-50 text-emerald-700 border border-emerald-200">
-        <span className="relative flex h-2 w-2">
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-        </span>
+      <Pill className="bg-emerald-50 text-emerald-700">
         <FileSpreadsheet size={14} />
         מעודכן מקובץ Excel
       </Pill>
@@ -33,7 +30,7 @@ export function ConnectionBadge() {
 
   // ברירת מחדל — נתוני דמו (טרם הועלה קובץ)
   return (
-    <Pill className="bg-amber-50 text-amber-700 border border-amber-200">
+    <Pill className="bg-amber-50 text-amber-700">
       <FlaskConical size={14} />
       נתוני דמו — העלה קובץ
     </Pill>
@@ -42,7 +39,7 @@ export function ConnectionBadge() {
 
 function Pill({ children, className }: { children: React.ReactNode; className: string }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium ${className}`}>
+    <span className={`inline-flex shrink-0 items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap ${className}`}>
       {children}
     </span>
   );

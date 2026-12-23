@@ -96,14 +96,14 @@ function TargetKpiCard({
 }) {
   if (target === null) {
     return (
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-4">
+      <div className="panel p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-slate-500 text-sm">{label}</p>
-            <p className="text-2xl font-bold text-slate-800 mt-1">{format(actual)}</p>
+            <p className="num text-right text-xl sm:text-[1.625rem] leading-tight font-semibold text-slate-800 mt-2">{format(actual)}</p>
             <p className="text-slate-400 text-xs mt-2">אין יעד מוגדר לנכס זה</p>
           </div>
-          <div className="shrink-0 w-11 h-11 rounded-xl flex items-center justify-center ring-4 bg-slate-50 text-slate-400 ring-slate-100">
+          <div className="shrink-0 text-slate-400">
             {icon}
           </div>
         </div>
@@ -119,13 +119,13 @@ function TargetKpiCard({
   const diffFmt = formatDiff ?? fmtDiffEUR;
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-4">
+    <div className="panel p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-slate-500 text-sm">{label}</p>
-          <p className="text-2xl font-bold text-slate-800 mt-1 truncate">{format(actual)}</p>
+          <p className="num text-right text-xl sm:text-[1.625rem] leading-tight font-semibold text-slate-800 mt-2 truncate">{format(actual)}</p>
         </div>
-        <div className={`shrink-0 w-11 h-11 rounded-xl flex items-center justify-center ring-4 ${met ? "bg-emerald-50 text-emerald-600 ring-emerald-100" : "bg-rose-50 text-rose-600 ring-rose-100"}`}>
+        <div className={`shrink-0 ${met ? "text-emerald-600" : "text-rose-600"}`}>
           {icon}
         </div>
       </div>
@@ -248,13 +248,13 @@ export function MonthlyTargetsPage() {
   const noTargetAtAll = target === null;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800">יעדים חודשיים</h2>
-        <p className="text-slate-400 text-sm">השוואת ביצועים בפועל מול יעדים חודשיים</p>
+        <h2 className="page-title">יעדים חודשיים</h2>
+        <p className="page-subtitle">השוואת ביצועים בפועל מול יעדים חודשיים</p>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200/70 px-4 py-3 flex flex-wrap items-end gap-3">
+      <div className="panel px-4 py-3 flex flex-wrap items-end gap-3">
         <Select label="נכס" value={filters.propertyId} options={propertyOptions} onChange={(v) => setFilter({ propertyId: v })} />
         <Select label="חודש" value={month} options={monthOptions} onChange={setMonth} />
         <Select label="שנה" value={year} options={yearOptions} onChange={setYear} />

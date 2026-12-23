@@ -66,7 +66,7 @@ export function FilterBar({ showPlatform = true }: { showPlatform?: boolean }) {
   ];
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200/70 px-4 py-3 flex flex-wrap items-end gap-3">
+    <div className="panel px-4 py-3.5 flex flex-wrap items-end gap-3">
       <Select label="נכס" value={filters.propertyId} options={propertyOptions} onChange={(v) => setFilter({ propertyId: v })} />
       <Select label="מדינה" value={filters.country} options={countryOptions} onChange={(v) => setFilter({ country: v })} />
       <Select label="שנה" value={filters.year} options={yearOptions} onChange={(v) => setFilter({ year: v, month: "all" })} />
@@ -76,7 +76,7 @@ export function FilterBar({ showPlatform = true }: { showPlatform?: boolean }) {
       )}
       <button
         onClick={reset}
-        className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-700 border border-slate-200 rounded-lg px-3 py-2 hover:bg-slate-50"
+        className="btn"
       >
         <RotateCcw size={15} />
         איפוס

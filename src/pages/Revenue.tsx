@@ -46,10 +46,10 @@ export function RevenuePage() {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800">הכנסות</h2>
-        <p className="text-slate-400 text-sm">לפי נכס, חודש, פלטפורמה וסוג הכנסה</p>
+        <h2 className="page-title">הכנסות</h2>
+        <p className="page-subtitle">לפי נכס, חודש, פלטפורמה וסוג הכנסה</p>
       </div>
       <FilterBar />
 

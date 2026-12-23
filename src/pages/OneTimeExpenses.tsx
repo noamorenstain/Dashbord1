@@ -66,7 +66,7 @@ export function OneTimeExpensesPage() {
     { key: "fullAmount", header: "סכום מלא", render: (e) => fmtEUR(e.fullAmount) },
     { key: "paidAmount", header: "שולם", render: (e) => fmtEUR(e.paidAmount) },
     { key: "leftAmount", header: "נותר לתשלום", render: (e) => (
-      <span className={e.leftAmount > 0 ? "text-rose-600 font-medium" : "text-slate-500"}>{fmtEUR(e.leftAmount)}</span>
+      <span className={e.leftAmount > 0 ? "text-amber-600 font-medium" : "text-slate-500"}>{fmtEUR(e.leftAmount)}</span>
     ) },
     { key: "status", header: "סטטוס", render: (e) => <PaymentBadge status={e.status} /> },
     { key: "paidBy", header: "אמצעי תשלום" },
@@ -75,10 +75,10 @@ export function OneTimeExpensesPage() {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800">הוצאות חד פעמיות</h2>
-        <p className="text-slate-400 text-sm">
+        <h2 className="page-title">הוצאות חד פעמיות</h2>
+        <p className="page-subtitle">
           חשבוניות, תשלומים ויתרות לתשלום — מגיליון נפרד מ"הוצאות", אינו נכלל בחישובי רווח והפסד הרגילים
         </p>
       </div>
@@ -87,7 +87,7 @@ export function OneTimeExpensesPage() {
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         <KpiCard label="סך חשבוניות (מלא)" value={fmtEUR(oneTimeExpensesFull(base))} icon={<Receipt size={20} />} tone="default" />
         <KpiCard label="שולם בפועל" value={fmtEUR(oneTimeExpensesPaid(base))} icon={<CheckCircle2 size={20} />} tone="positive" />
-        <KpiCard label="נותר לתשלום" value={fmtEUR(oneTimeExpensesLeft(base))} icon={<Clock size={20} />} tone="negative" />
+        <KpiCard label="נותר לתשלום" value={fmtEUR(oneTimeExpensesLeft(base))} icon={<Clock size={20} />} tone="amber" />
         <KpiCard label="מספר הוצאות" value={String(rows.length)} icon={<PackageOpen size={20} />} tone="amber" />
       </div>
 

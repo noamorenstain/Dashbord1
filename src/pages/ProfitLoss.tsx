@@ -52,10 +52,10 @@ export function ProfitLossPage() {
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800">רווח והפסד (P&amp;L)</h2>
-        <p className="text-slate-400 text-sm">מחושב ישירות מגיליונות המקור — לא מהגיליונות המוכנים שב-Excel</p>
+        <h2 className="page-title">רווח והפסד (P&amp;L)</h2>
+        <p className="page-subtitle">מחושב ישירות מגיליונות המקור — לא מהגיליונות המוכנים שב-Excel</p>
       </div>
       <FilterBar showPlatform={false} />
 
@@ -65,12 +65,12 @@ export function ProfitLossPage() {
           const change = monthlyChange(filterDataSet(data, { ...filters, propertyId: prop.propertyId, country: "all" }));
           const status = pnl.netProfit <= 0 ? "loss" : pnl.margin < 0.05 ? "balanced" : "profit";
           return (
-            <div key={prop.propertyId} className="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-4">
+            <div key={prop.propertyId} className="panel p-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-slate-800 text-sm">{prop.propertyName}</h3>
                 <ProfitStatusBadge status={status} />
               </div>
-              <p className={`text-2xl font-bold mt-2 ${pnl.netProfit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+              <p className={`num text-right text-2xl font-semibold mt-2 ${pnl.netProfit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                 {fmtEUR(pnl.netProfit)}
               </p>
               <p className="text-xs text-slate-400">שולי רווח {fmtPct(pnl.margin)}</p>
@@ -86,17 +86,17 @@ export function ProfitLossPage() {
 
       {/* טבלת P&L משולבת */}
       <Card title="דוח רווח והפסד מפורט" subtitle="שורות = סעיפים · עמודות = נכסים">
-        <div className="overflow-auto rounded-xl border border-slate-200">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50">
+        <div className="overflow-auto rounded-lg border border-line">
+          <table className="w-full text-sm border-separate border-spacing-0">
+            <thead>
               <tr>
-                <th className="px-3 py-2.5 text-right font-semibold text-slate-600 sticky right-0 bg-slate-50">סעיף</th>
+                <th className="px-3 py-2.5 text-right text-xs font-semibold text-slate-600 sticky right-0 z-10 bg-slate-100 border-b border-slate-300">סעיף</th>
                 {pnls.map(({ prop }) => (
-                  <th key={prop.propertyId} className="px-3 py-2.5 text-right font-semibold text-slate-600 whitespace-nowrap">
+                  <th key={prop.propertyId} className="px-3 py-2.5 text-right text-xs font-semibold text-slate-600 whitespace-nowrap bg-slate-100 border-b border-slate-300">
                     {prop.propertyName}
                   </th>
                 ))}
-                <th className="px-3 py-2.5 text-right font-semibold text-slate-700 whitespace-nowrap">סה"כ</th>
+                <th className="px-3 py-2.5 text-right text-xs font-semibold text-slate-700 whitespace-nowrap bg-slate-100 border-b border-slate-300">סה"כ</th>
               </tr>
             </thead>
             <tbody>
@@ -107,20 +107,20 @@ export function ProfitLossPage() {
                 return (
                   <tr
                     key={line.key}
-                    className={`border-t border-slate-100 ${isTotal ? "bg-slate-50/80 font-semibold" : ""}`}
+                    className={`group ${isTotal ? "bg-slate-100 font-semibold [&>td]:border-y [&>td]:border-line" : ""}`}
                   >
-                    <td className={`px-3 py-2 text-right sticky right-0 ${isTotal ? "bg-slate-50/80 font-semibold" : "bg-white"} text-slate-700`}>
+                    <td className={`px-3 py-2 text-right whitespace-nowrap sticky right-0 ${isTotal ? "bg-slate-100 font-semibold" : "bg-surface group-hover:bg-slate-50"} text-slate-700`}>
                       {line.label}
                     </td>
                     {pnls.map(({ prop, pnl }) => {
                       const v = pnl[line.key] as number;
                       return (
-                        <td key={prop.propertyId} className={`px-3 py-2 text-right ${isProfit ? (v >= 0 ? "text-emerald-600 font-semibold" : "text-rose-600 font-semibold") : "text-slate-700"}`}>
+                        <td key={prop.propertyId} className={`num px-3 py-2 text-right whitespace-nowrap ${isTotal ? "" : "group-hover:bg-slate-50"} ${isProfit ? (v >= 0 ? "text-emerald-600 font-semibold" : "text-rose-600 font-semibold") : "text-slate-700"}`}>
                           {line.key === "margin" ? fmtPct(v) : fmtEUR(v)}
                         </td>
                       );
                     })}
-                    <td className={`px-3 py-2 text-right ${isProfit ? (total >= 0 ? "text-emerald-600 font-bold" : "text-rose-600 font-bold") : "text-slate-800 font-medium"}`}>
+                    <td className={`num px-3 py-2 text-right whitespace-nowrap ${isTotal ? "" : "group-hover:bg-slate-50"} ${isProfit ? (total >= 0 ? "text-emerald-600 font-bold" : "text-rose-600 font-bold") : "text-slate-800 font-medium"}`}>
                       {fmtEUR(total)}
                     </td>
                   </tr>

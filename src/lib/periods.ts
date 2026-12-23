@@ -119,8 +119,9 @@ export interface PeriodPair {
 }
 
 function label(r: DateRange): string {
-  const a = fmtDate(r.start.toISOString());
-  const b = fmtDate(r.end.toISOString());
+  // סוף הטווח הוא 23:59 UTC, שבישראל כבר שייך ליום הבא. לכן מציגים לפי תחילת היום
+  const a = fmtDate(dateOnly(r.start).toISOString());
+  const b = fmtDate(dateOnly(r.end).toISOString());
   return a === b ? a : `${a} – ${b}`;
 }
 

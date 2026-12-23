@@ -1,16 +1,17 @@
 import React from "react";
+import { ChevronLeft } from "lucide-react";
 
-type Tone = "default" | "positive" | "negative" | "brand" | "amber";
+export type Tone = "default" | "positive" | "negative" | "brand" | "amber";
 
-const toneMap: Record<Tone, { bg: string; icon: string; ring: string }> = {
-  default: { bg: "bg-slate-50", icon: "text-slate-600", ring: "ring-slate-100" },
-  positive: { bg: "bg-emerald-50", icon: "text-emerald-600", ring: "ring-emerald-100" },
-  negative: { bg: "bg-rose-50", icon: "text-rose-600", ring: "ring-rose-100" },
-  brand: { bg: "bg-brand-50", icon: "text-brand-600", ring: "ring-brand-100" },
-  amber: { bg: "bg-amber-50", icon: "text-amber-600", ring: "ring-amber-100" },
+const toneIcon: Record<Tone, string> = {
+  default: "text-slate-400",
+  positive: "text-emerald-600",
+  negative: "text-rose-600",
+  brand: "text-brand-500",
+  amber: "text-amber-600",
 };
 
-/** כרטיס מדד (KPI) — מספר גדול, כותרת, אייקון, ושינוי אופציונלי */
+/** כרטיס מדד (KPI) — מספר גדול, כותרת, אייקון, ושינוי אופציונלי. עם onClick הכרטיס כולו לחיץ */
 export function KpiCard({
   label,
   value,
@@ -18,6 +19,8 @@ export function KpiCard({
   tone = "default",
   hint,
   delta,
+  valueClassName = "text-slate-800",
+  onClick,
 }: {
   label: string;
   value: string;
@@ -25,27 +28,48 @@ export function KpiCard({
   tone?: Tone;
   hint?: string;
   delta?: { value: string; positive: boolean } | null;
+  valueClassName?: string;
+  onClick?: () => void;
 }) {
-  const t = toneMap[tone];
-  return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-4 flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <p className="text-slate-500 text-sm">{label}</p>
-        <p className="text-2xl font-bold text-slate-800 mt-1 truncate" title={value}>
-          {value}
-        </p>
-        {delta && (
-          <p className={`text-xs mt-1 font-medium ${delta.positive ? "text-emerald-600" : "text-rose-600"}`}>
-            {delta.positive ? "▲" : "▼"} {delta.value}
-          </p>
-        )}
-        {hint && <p className="text-slate-400 text-xs mt-1">{hint}</p>}
-      </div>
-      {icon && (
-        <div className={`shrink-0 w-11 h-11 rounded-xl flex items-center justify-center ring-4 ${t.bg} ${t.icon} ${t.ring}`}>
-          {icon}
-        </div>
+  const body = (
+    <>
+      <span className="flex items-start justify-between gap-2">
+        <span className="text-slate-500 text-sm leading-snug">{label}</span>
+        {icon && <span className={`shrink-0 ${toneIcon[tone]}`}>{icon}</span>}
+      </span>
+      <span className={`num block text-right text-xl sm:text-[1.625rem] leading-tight font-semibold mt-2 truncate ${valueClassName}`} title={value}>
+        {value}
+      </span>
+      {delta && (
+        <span className={`block text-xs mt-1.5 font-medium ${delta.positive ? "text-emerald-600" : "text-rose-600"}`}>
+          {delta.positive ? "▲" : "▼"} {delta.value}
+        </span>
       )}
-    </div>
+      {(hint || onClick) && (
+        <span className="mt-auto pt-2 flex items-center justify-between gap-2 text-xs text-slate-400">
+          <span className="truncate">{hint}</span>
+          {onClick && (
+            <span className="shrink-0 inline-flex items-center gap-0.5 text-brand-600 font-medium">
+              פירוט
+              <ChevronLeft size={14} className="transition-transform group-hover:-translate-x-0.5" />
+            </span>
+          )}
+        </span>
+      )}
+    </>
   );
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        aria-haspopup="dialog"
+        className="panel group min-w-0 p-4 flex flex-col text-right transition-colors hover:border-brand-400"
+      >
+        {body}
+      </button>
+    );
+  }
+  return <div className="panel min-w-0 p-4 flex flex-col">{body}</div>;
 }

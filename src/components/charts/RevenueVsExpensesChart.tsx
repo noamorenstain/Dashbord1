@@ -12,25 +12,29 @@ import {
 } from "recharts";
 import { MonthlyPoint } from "../../lib/calculations";
 import { monthLabel } from "../../lib/format";
-import { eurTick } from "./chartUtils";
+import { AXIS_LINE, AXIS_TICK, GRID, HOVER_FILL, LEGEND_STYLE, SERIES, TOOLTIP_STYLE, eurTick } from "./chartUtils";
+import { EmptyState } from "../ui/States";
 
 /** הכנסות מול הוצאות לפי חודש + קו רווח */
 export function RevenueVsExpensesChart({ data }: { data: MonthlyPoint[] }) {
   const rows = data.map((p) => ({ ...p, label: monthLabel(p.month) }));
+  if (rows.length === 0) return <EmptyState height={300} />;
   return (
     <ResponsiveContainer width="100%" height={300}>
       <ComposedChart data={rows} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#eef2f7" />
-        <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#64748b" }} />
-        <YAxis tickFormatter={eurTick} tick={{ fontSize: 11, fill: "#94a3b8" }} width={70} />
+        <CartesianGrid {...GRID} />
+        <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={AXIS_LINE} />
+        <YAxis tickFormatter={eurTick} tick={AXIS_TICK} tickLine={false} axisLine={false} width={70} />
         <Tooltip
+          cursor={HOVER_FILL}
           formatter={(v: any) => `€${Math.round(Number(v)).toLocaleString("he-IL")}`}
-          contentStyle={{ direction: "rtl", borderRadius: 12, border: "1px solid #e2e8f0", fontSize: 13 }}
+          contentStyle={TOOLTIP_STYLE}
+          itemStyle={{ color: "inherit" }}
         />
-        <Legend wrapperStyle={{ fontSize: 13 }} />
-        <Bar dataKey="revenue" name="הכנסות" fill="#10b981" radius={[6, 6, 0, 0]} barSize={18} />
-        <Bar dataKey="expenses" name="הוצאות" fill="#ef4444" radius={[6, 6, 0, 0]} barSize={18} />
-        <Line dataKey="profit" name="רווח נקי" stroke="#3563eb" strokeWidth={2.5} dot={{ r: 3 }} />
+        <Legend wrapperStyle={LEGEND_STYLE} />
+        <Bar dataKey="revenue" name="הכנסות" fill={SERIES.revenue} radius={[4, 4, 0, 0]} barSize={18} />
+        <Bar dataKey="expenses" name="הוצאות" fill={SERIES.expenses} radius={[4, 4, 0, 0]} barSize={18} />
+        <Line dataKey="profit" name="רווח נקי" stroke={SERIES.profit} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: "rgb(var(--surface))", fill: SERIES.profit }} />
       </ComposedChart>
     </ResponsiveContainer>
   );

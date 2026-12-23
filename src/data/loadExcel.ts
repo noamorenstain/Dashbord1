@@ -13,7 +13,7 @@
 // =================================================================
 
 import * as XLSX from "xlsx";
-import { DataSet } from "./types";
+import { DataSet, ExcelDays } from "./types";
 import { buildMockDataSet } from "./mockData";
 import {
   normalizeProperties,
@@ -25,6 +25,7 @@ import {
   normalizeExpenses,
   normalizeOneTimeExpenses,
   canon,
+  EXCEL_DAYS,
 } from "./normalize";
 
 /** מצב 1 — נתוני דמו */
@@ -55,6 +56,33 @@ export function loadFromArrayBuffer(buffer: ArrayBuffer): DataSet {
   };
   const rowsOf = (ws: XLSX.WorkSheet | null): Record<string, unknown>[] =>
     ws ? (XLSX.utils.sheet_to_json(ws, { defval: "", raw: false, dateNF: "yyyy-mm-dd" }) as Record<string, unknown>[]) : [];
+
+  // ----- תאריכים מדויקים, עבור "סיכומי תקופות" בלבד (ראו ExcelDays ב-types.ts) -----
+  // קריאה שנייה של הקובץ בלי המרת תאריכים: כל תאריך מגיע כמספר ימים של Excel.
+  // rowsOf ממשיכה להחזיר בדיוק את אותם ערכים כמו קודם, ורק מצורף להם שדה נוסף.
+  const wbSerial = XLSX.read(buffer, { type: "array" });
+  const epochShift = (wbSerial.Workbook?.WBProps?.date1904 ? 1462 : 0) - 25569;
+  const DATE_COLUMNS = ["Check-in Date", "Check-out Date", "Month", "Date", "PaymentDate", "InvocieDate", "InvoiceDate"].map(canon);
+  const rowsWithDays = (...aliases: string[]): Record<string, unknown>[] => {
+    const wanted = aliases.map(canon);
+    const name = wanted.map((a) => wbSerial.SheetNames.filter((n) => canon(n) === a).pop()).find(Boolean);
+    const daysByRow = new Map<number, ExcelDays>();
+    if (name) {
+      const raw = XLSX.utils.sheet_to_json(wbSerial.Sheets[name], { defval: "", raw: true }) as Record<string, unknown>[];
+      for (const r of raw) {
+        const days: ExcelDays = {};
+        for (const k of Object.keys(r)) {
+          const v = r[k];
+          if (typeof v === "number" && v >= 1 && DATE_COLUMNS.includes(canon(k))) days[canon(k)] = Math.floor(v) + epochShift;
+        }
+        daysByRow.set((r as { __rowNum__?: number }).__rowNum__ ?? -1, days);
+      }
+    }
+    return rowsOf(getSheet(...aliases)).map((r) => ({
+      ...r,
+      [EXCEL_DAYS]: daysByRow.get((r as { __rowNum__?: number }).__rowNum__ ?? -2),
+    }));
+  };
 
   /**
    * קורא טבלה מטווח עמודות נתון, ומזהה אוטומטית את שורת הכותרות האמיתית —
@@ -123,14 +151,14 @@ export function loadFromArrayBuffer(buffer: ArrayBuffer): DataSet {
     properties: normalizeProperties(propsRows),
     platformCommissions: normalizePlatformCommissions(commRows),
     rooms: normalizeRooms(rowsOf(getSheet("Rooms"))),
-    occupation: normalizeOccupation(rowsOf(getSheet("occupation", "Occupation"))),
-    extras: normalizeExtras(rowsOf(getSheet("Extras"))),
+    occupation: normalizeOccupation(rowsWithDays("occupation", "Occupation")),
+    extras: normalizeExtras(rowsWithDays("Extras")),
     // טיפול בשגיאת הכתיב Maintence
     maintenance: normalizeMaintenance(rowsOf(getSheet("Maintence", "Maintenance"))),
-    expenses: normalizeExpenses(rowsOf(getSheet("Expenses"))),
+    expenses: normalizeExpenses(rowsWithDays("Expenses")),
     // גיליון נפרד "One-time expenses" — אותו מבנה, נשאר נפרד לגמרי מ-Expenses
     oneTimeExpenses: normalizeOneTimeExpenses(
-      rowsOf(getSheet("One-time expenses", "One Time Expenses", "OneTimeExpenses"))
+      rowsWithDays("One-time expenses", "One Time Expenses", "OneTimeExpenses")
     ),
     profitAndLoss: [],
   };

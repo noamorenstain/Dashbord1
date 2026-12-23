@@ -18,6 +18,7 @@
 
 import {
   DataSet,
+  ExcelDays,
   Expense,
   Extra,
   Maintenance,
@@ -36,6 +37,15 @@ function canon(key: string): string {
     .toLowerCase()
     .replace(/[\s_%.\-#]/g, "")
     .trim();
+}
+
+/** שם שמור שבו loadExcel מצרף לשורה את התאריכים המספריים שלה (ראו ExcelDays) */
+export const EXCEL_DAYS = "__excelDays";
+
+/** מעביר את התאריכים המספריים לרשומה, בלי לשנות אף שדה קיים */
+function excelDaysOf(r: RawRow): { excelDays?: ExcelDays } {
+  const days = r[EXCEL_DAYS] as ExcelDays | undefined;
+  return days ? { excelDays: days } : {};
 }
 
 /** בונה מפה {מפתח מנורמל -> ערך} משורה גולמית */
@@ -175,6 +185,7 @@ export function normalizeOccupation(rows: RawRow[]): Occupation[] {
         // כמו עמודת Month ב-Extras/Expenses.
         month: toISODate(pick(i, "Month")) ?? (toStr(pick(i, "Month")) || null),
         commission: toNum(pick(i, "commission", "Commission")),
+        ...excelDaysOf(r),
       };
     })
     .filter((o) => o.propertyId !== "");
@@ -192,6 +203,7 @@ export function normalizeExtras(rows: RawRow[]): Extra[] {
         paidBy: toStr(pick(i, "PaidBy", "Paid By")),
         // עמודת Month — קובעת את שיוך החודש (עדיפות על פני Date)
         month: toISODate(pick(i, "Month")) ?? (toStr(pick(i, "Month")) || null),
+        ...excelDaysOf(r),
       };
     })
     .filter((e) => e.propertyId !== "");
@@ -234,6 +246,7 @@ export function normalizeExpenses(rows: RawRow[]): Expense[] {
         confirmBy: toStr(pick(i, "ConfirmedBy", "ConfirmBy", "Confirm By")),
         notes: toStr(pick(i, "Notes")),
         month: toISODate(pick(i, "Month")) ?? toStr(pick(i, "Month")) ?? null,
+        ...excelDaysOf(r),
       };
     })
     .filter((e) => e.propertyId !== "");

@@ -63,10 +63,10 @@ export function MaintenancePage() {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800">תחזוקה ותקלות</h2>
-        <p className="text-slate-400 text-sm">דיווחי תקלות ועלויות תיקון (גיליון Maintence)</p>
+        <h2 className="page-title">תחזוקה ותקלות</h2>
+        <p className="page-subtitle">דיווחי תקלות ועלויות תיקון (גיליון Maintence)</p>
       </div>
       <FilterBar showPlatform={false} />
 

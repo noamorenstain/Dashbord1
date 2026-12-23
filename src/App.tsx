@@ -5,10 +5,13 @@ import { NAV_ITEMS, PageKey } from "./components/layout/nav";
 import { FilterProvider } from "./context/FilterContext";
 import { useData } from "./data/DataContext";
 import { UploadBanner } from "./components/UploadBanner";
+import { LoadingState } from "./components/ui/States";
+import { readPref, writePref } from "./lib/uiPrefs";
 
 import { DashboardPage } from "./pages/Dashboard";
 import { PropertiesPage } from "./pages/Properties";
 import { ProfitLossPage } from "./pages/ProfitLoss";
+import { PeriodSummariesPage } from "./pages/PeriodSummaries";
 import { ComparisonPage } from "./pages/Comparison";
 import { MonthlyTargetsPage } from "./pages/MonthlyTargets";
 import { RevenuePage } from "./pages/Revenue";
@@ -24,6 +27,7 @@ function Pages({ page }: { page: PageKey }) {
     case "dashboard": return <DashboardPage />;
     case "properties": return <PropertiesPage />;
     case "pnl": return <ProfitLossPage />;
+    case "periodSummaries": return <PeriodSummariesPage />;
     case "comparison": return <ComparisonPage />;
     case "monthlyTargets": return <MonthlyTargetsPage />;
     case "revenue": return <RevenuePage />;
@@ -41,38 +45,51 @@ export default function App() {
   const [page, setPage] = useState<PageKey>("dashboard");
   const { status } = useData();
 
+  const [collapsed, setCollapsed] = useState(() => readPref("sidebar") === "collapsed");
+  const toggleSidebar = () => {
+    setCollapsed(!collapsed);
+    writePref("sidebar", collapsed ? "open" : "collapsed");
+  };
+
   return (
     <FilterProvider>
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <div className="flex flex-1 min-h-0">
-          <Sidebar active={page} onNavigate={setPage} />
-          <main className="flex-1 min-w-0 overflow-y-auto">
-            {/* ניווט אופקי למסכים קטנים */}
-            <div className="lg:hidden bg-white border-b border-slate-200 overflow-x-auto">
-              <div className="flex gap-1 p-2 w-max">
-                {NAV_ITEMS.map((it) => (
+      <div className="min-h-screen flex">
+        <Sidebar active={page} onNavigate={setPage} collapsed={collapsed} onToggle={toggleSidebar} />
+        <div className="flex-1 min-w-0 flex flex-col">
+          <Header />
+          {/* ניווט אופקי למסכים קטנים */}
+          <nav className="lg:hidden sticky top-0 z-30 bg-surface border-b border-line overflow-x-auto" aria-label="ניווט ראשי">
+            <div className="flex gap-1 px-3 py-2 w-max">
+              {NAV_ITEMS.map((it) => {
+                const Icon = it.icon;
+                return (
                   <button
                     key={it.key}
                     onClick={() => setPage(it.key)}
-                    className={`px-3 py-1.5 rounded-lg text-sm whitespace-nowrap ${
-                      page === it.key ? "bg-brand-600 text-white" : "text-slate-600 hover:bg-slate-100"
+                    aria-current={page === it.key ? "page" : undefined}
+                    className={`flex items-center gap-1.5 h-10 px-3 rounded-lg text-sm whitespace-nowrap transition-colors ${
+                      page === it.key ? "bg-accent text-white font-medium" : "text-slate-600 hover:bg-slate-100"
                     }`}
                   >
+                    <Icon size={16} />
                     {it.label}
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
+          </nav>
 
-            <div className="p-5 max-w-[1400px] mx-auto space-y-5">
+          <main className="flex-1 min-w-0">
+            <div className="px-4 py-5 sm:px-6 sm:py-6 max-w-[1440px] mx-auto space-y-6">
               {/* אזור העלאה — מוצג רק כשעדיין לא הועלה קובץ (מצב דמו) */}
               {status.source === "mock" && !status.loading && <UploadBanner />}
 
               {status.loading && status.lastUpdated === null ? (
-                <div className="text-center text-slate-400 py-20">טוען נתונים…</div>
+                <LoadingState />
               ) : (
-                <Pages page={page} />
+                <div key={page} className="fade-in">
+                  <Pages page={page} />
+                </div>
               )}
             </div>
           </main>

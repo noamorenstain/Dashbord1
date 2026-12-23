@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { AXIS_LINE, AXIS_TICK, GRID, LEGEND_STYLE, SERIES, TOOLTIP_STYLE } from "./chartUtils";
 
 export interface OverlayPoint {
   dayIndex: number;
@@ -36,16 +37,17 @@ export function ComparisonOverlayChart({
   return (
     <ResponsiveContainer width="100%" height={260}>
       <LineChart data={rows} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#eef2f7" />
-        <XAxis dataKey="x" tick={{ fontSize: 11, fill: "#94a3b8" }} interval={tickInterval} />
-        <YAxis tickFormatter={formatValue} tick={{ fontSize: 11, fill: "#94a3b8" }} width={70} />
+        <CartesianGrid {...GRID} />
+        <XAxis dataKey="x" tick={AXIS_TICK} tickLine={false} axisLine={AXIS_LINE} interval={tickInterval} />
+        <YAxis tickFormatter={formatValue} tick={AXIS_TICK} tickLine={false} axisLine={false} width={70} />
         <Tooltip
           formatter={(v: any) => formatValue(Number(v))}
-          contentStyle={{ direction: "rtl", borderRadius: 12, border: "1px solid #e2e8f0", fontSize: 13 }}
+          contentStyle={TOOLTIP_STYLE}
+          itemStyle={{ color: "inherit" }}
         />
-        <Legend wrapperStyle={{ fontSize: 13 }} />
-        <Line dataKey="current" name={currentLabel} stroke="#3563eb" strokeWidth={2.5} dot={false} />
-        <Line dataKey="previous" name={previousLabel} stroke="#94a3b8" strokeWidth={2} strokeDasharray="4 4" dot={false} />
+        <Legend wrapperStyle={LEGEND_STYLE} />
+        <Line dataKey="current" name={currentLabel} stroke={SERIES.profit} strokeWidth={2} dot={false} />
+        <Line dataKey="previous" name={previousLabel} stroke={SERIES.previous} strokeWidth={2} strokeDasharray="4 4" dot={false} />
       </LineChart>
     </ResponsiveContainer>
   );

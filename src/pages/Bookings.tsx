@@ -44,10 +44,10 @@ export function BookingsPage() {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800">הזמנות</h2>
-        <p className="text-slate-400 text-sm">כל ההזמנות מתוך גיליון occupation</p>
+        <h2 className="page-title">הזמנות</h2>
+        <p className="page-subtitle">כל ההזמנות מתוך גיליון occupation</p>
       </div>
       <FilterBar />
 

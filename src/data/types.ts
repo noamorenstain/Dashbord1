@@ -5,6 +5,14 @@
 //  למבנה הזה בקובץ normalize.ts.
 // =============================================================
 
+/**
+ * תאריכי השורה בדיוק כפי שהם שמורים ב-Excel, כמספר ימים מאז 1970-01-01, לפי
+ * שם העמודה המנורמל (canon). נקרא מהערך המספרי של התא, ולכן אינו תלוי בעיצוב
+ * התא או באזור הזמן. משמש אך ורק את "סיכומי תקופות"; שאר העמודים ממשיכים
+ * לקרוא את שדות ה-ISO הקיימים. חסר בנתוני דמו, ובקבצים שנשמרו לפני הוספת השדה.
+ */
+export type ExcelDays = Record<string, number>;
+
 /** טבלה ראשונה בגיליון Properties (עמודות A-C) */
 export interface Property {
   propertyId: string; // PropertyID
@@ -49,6 +57,7 @@ export interface Occupation {
   notes: string; // Notes
   month: string | null; // Month — מקור האמת היחיד לשיוך ההזמנה לחודש (ראו occMonth ב-calculations.ts)
   commission: number; // commission (סכום העמלה)
+  excelDays?: ExcelDays;
 }
 
 /** גיליון Extras — הכנסה נוספת */
@@ -59,6 +68,7 @@ export interface Extra {
   amount: number; // Amount
   paidBy: string; // PaidBy
   month: string | null; // Month — משמש לשיוך לחודש (עדיפות על פני Date)
+  excelDays?: ExcelDays;
 }
 
 /** גיליון Maintence (שגיאת כתיב במקור) — תחזוקה / תקלה */
@@ -88,6 +98,7 @@ export interface Expense {
   confirmBy: string; // ConfirmBy
   notes: string; // Notes
   month: string | null; // Month
+  excelDays?: ExcelDays;
 }
 
 /**

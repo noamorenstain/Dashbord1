@@ -14,7 +14,7 @@
 // =================================================================
 
 import { DataSet, Expense, Extra, Maintenance, Occupation, Room } from "../data/types";
-import { monthKey } from "./format";
+import { calendarDayUTC, monthKey } from "./format";
 
 // ----------------------- פילטרים -----------------------
 
@@ -152,9 +152,9 @@ export interface DateRange {
 }
 
 function inRange(iso: string | null, r: DateRange): boolean {
-  if (!iso) return false;
-  const t = new Date(iso).getTime();
-  if (isNaN(t)) return false;
+  // היום הקלנדרי שבקובץ, ולא רגע הזמן: אחרת תאריכים נופלים יום אחד אחורה בישראל
+  const t = calendarDayUTC(iso);
+  if (t === null) return false;
   return t >= r.start.getTime() && t <= r.end.getTime();
 }
 
@@ -230,10 +230,8 @@ export function dailySeriesForRange(
   }));
 
   const idxOf = (iso: string | null): number | null => {
-    if (!iso) return null;
-    const t = new Date(iso).getTime();
-    if (isNaN(t)) return null;
-    const dUTC = Date.UTC(new Date(t).getUTCFullYear(), new Date(t).getUTCMonth(), new Date(t).getUTCDate());
+    const dUTC = calendarDayUTC(iso);
+    if (dUTC === null) return null;
     const idx = Math.round((dUTC - startUTC) / DAY_MS);
     return idx >= 0 && idx < numDays ? idx : null;
   };

@@ -62,16 +62,16 @@ export function OccupancyPage() {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800">תפוסה</h2>
-        <p className="text-slate-400 text-sm">הערכת תפוסה לפי נכס, חודש וחדר</p>
+        <h2 className="page-title">תפוסה</h2>
+        <p className="page-subtitle">הערכת תפוסה לפי נכס, חודש וחדר</p>
       </div>
       <FilterBar showPlatform={false} />
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         <KpiCard label="תפוסה ממוצעת" value={fmtPct(occupancyRate(d, filters))} icon={<Percent size={20} />} tone="brand" hint="הערכה" />
-        <KpiCard label="לילות תפוסים" value={fmtNum(occupiedNights(d))} icon={<Moon size={20} />} tone="positive" />
+        <KpiCard label="לילות תפוסים" value={fmtNum(occupiedNights(d))} icon={<Moon size={20} />} tone="brand" />
         <KpiCard label="לילות זמינים" value={fmtNum(roomCount(d) * periodDays(d, filters))} icon={<DoorOpen size={20} />} tone="default" />
         <KpiCard label="מספר חדרים" value={fmtNum(roomCount(d))} icon={<BedDouble size={20} />} tone="default" />
       </div>

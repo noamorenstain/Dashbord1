@@ -2,31 +2,329 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
-body,
-#root {
-  height: 100%;
+/* ============================================================
+   צבעים. ירוק = חיובי, אדום = שלילי, כחול = מידע ותפעול,
+   ענבר = אזהרות ויתרות לתשלום, אפור = כללי.
+   ============================================================ */
+:root {
+  color-scheme: light;
+  --canvas: 238 242 245;
+  --surface: 255 255 255;
+  --line: 218 226 233;
+  --shadow: 20 48 74;
+  --accent: 30 87 152;
+  --accent-hover: 26 71 124;
+
+  --rail: 20 48 74;
+  --rail-hover: 31 64 95;
+  --rail-active: 46 86 124;
+  --rail-text: 208 222 234;
+  --rail-muted: 142 166 187;
+
+  --slate-50: 245 248 250;
+  --slate-100: 234 239 243;
+  --slate-200: 218 226 233;
+  --slate-300: 184 197 208;
+  --slate-400: 98 114 129;
+  --slate-500: 82 98 113;
+  --slate-600: 64 81 96;
+  --slate-700: 44 60 74;
+  --slate-800: 24 39 51;
+  --slate-900: 15 27 37;
+
+  --brand-50: 237 244 251;
+  --brand-100: 216 231 246;
+  --brand-200: 181 208 236;
+  --brand-300: 132 177 221;
+  --brand-400: 76 139 200;
+  --brand-500: 42 109 178;
+  --brand-600: 30 87 152;
+  --brand-700: 26 71 124;
+  --brand-800: 25 60 101;
+  --brand-900: 22 50 81;
+
+  --emerald-50: 234 246 240;
+  --emerald-100: 211 236 223;
+  --emerald-200: 172 219 195;
+  --emerald-500: 31 157 107;
+  --emerald-600: 15 118 78;
+  --emerald-700: 13 95 64;
+
+  --rose-50: 252 239 238;
+  --rose-100: 249 220 219;
+  --rose-200: 241 190 188;
+  --rose-500: 214 73 73;
+  --rose-600: 184 50 50;
+  --rose-700: 150 40 40;
+
+  --amber-50: 253 246 231;
+  --amber-100: 250 233 199;
+  --amber-200: 240 211 151;
+  --amber-500: 217 138 18;
+  --amber-600: 158 93 3;
+  --amber-700: 130 76 3;
+  --amber-800: 106 63 4;
+
+  /* גרפים. סדר הצבעים נבחר כך שצבעים סמוכים יובחנו גם בעיוורון צבעים */
+  --chart-revenue: #0f7a52;
+  --chart-expense: #ec7a72;
+  --chart-profit: #2a6db2;
+  --chart-grid: #e6ecf1;
+  --chart-axis: #627281;
+  --chart-previous: #8a9aa8;
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-6: #008a17;
+  --chart-7: #6a4ce2;
+  --chart-8: #ec4647;
+  --chart-9: #6b7b8a;
+  --chart-10: #8a9aa8;
+  --chart-11: #a9b6c1;
+  --chart-12: #c5cfd8;
 }
 
-body {
-  margin: 0;
-  background-color: #f3f5f9;
-  color: #1f2937;
-  font-family: "Rubik", "Heebo", "Segoe UI", Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: 14 25 35;
+  --surface: 23 37 48;
+  --line: 44 63 77;
+  --shadow: 0 0 0;
+  --accent: 42 109 178;
+  --accent-hover: 56 125 196;
+
+  --rail: 10 20 29;
+  --rail-hover: 23 37 48;
+  --rail-active: 34 62 88;
+
+  --slate-50: 28 43 55;
+  --slate-100: 35 52 65;
+  --slate-200: 44 63 77;
+  --slate-300: 70 92 108;
+  --slate-400: 146 164 179;
+  --slate-500: 165 181 194;
+  --slate-600: 186 199 210;
+  --slate-700: 209 219 227;
+  --slate-800: 233 239 244;
+  --slate-900: 246 249 251;
+
+  --brand-50: 23 47 72;
+  --brand-100: 29 61 94;
+  --brand-200: 39 82 125;
+  --brand-300: 53 109 163;
+  --brand-400: 79 143 203;
+  --brand-500: 95 158 219;
+  --brand-600: 134 184 232;
+  --brand-700: 168 205 240;
+  --brand-800: 196 221 246;
+  --brand-900: 220 235 250;
+
+  --emerald-50: 19 48 42;
+  --emerald-100: 24 63 53;
+  --emerald-200: 31 84 70;
+  --emerald-500: 44 160 114;
+  --emerald-600: 92 204 156;
+  --emerald-700: 140 221 187;
+
+  --rose-50: 58 33 38;
+  --rose-100: 76 41 46;
+  --rose-200: 102 51 57;
+  --rose-500: 222 98 98;
+  --rose-600: 243 146 146;
+  --rose-700: 247 180 180;
+
+  --amber-50: 52 42 21;
+  --amber-100: 70 55 27;
+  --amber-200: 95 74 35;
+  --amber-500: 224 160 58;
+  --amber-600: 237 186 98;
+  --amber-700: 243 205 138;
+  --amber-800: 247 221 176;
+
+  --chart-revenue: #13805a;
+  --chart-expense: #e9776e;
+  --chart-profit: #5f9edb;
+  --chart-grid: #2a3d4b;
+  --chart-axis: #92a4b3;
+  --chart-previous: #7d909f;
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+  --chart-6: #0aac23;
+  --chart-7: #9887ef;
+  --chart-8: #eb6263;
+  --chart-9: #92a4b3;
+  --chart-10: #7d909f;
+  --chart-11: #667a8a;
+  --chart-12: #526675;
 }
 
-/* פס גלילה עדין */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 8px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: rgb(var(--canvas));
+    color: rgb(var(--slate-700));
+    font-family: "IBM Plex Sans Hebrew", "Rubik", "Heebo", "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--brand-500));
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--slate-300));
+    border-radius: 8px;
+    border: 2px solid rgb(var(--surface));
+  }
 }
 
-/* כיוון טבלאות וגרפים נשאר RTL מהמסמך */
+@layer components {
+  /* משטח בסיסי: כרטיסים, פסי סינון, טבלאות */
+  .panel {
+    background-color: rgb(var(--surface));
+    border: 1px solid rgb(var(--line));
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgb(var(--shadow) / 0.05);
+  }
+
+  .page-title {
+    font-family: "Frank Ruhl Libre", "IBM Plex Sans Hebrew", Georgia, serif;
+    font-weight: 700;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    color: rgb(var(--slate-800));
+  }
+  .page-subtitle {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: rgb(var(--slate-500));
+  }
+  .section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: rgb(var(--slate-800));
+  }
+
+  /* שדות בחירה ותאריך */
+  .field {
+    height: 2.5rem;
+    max-width: 100%;
+    border-radius: 8px;
+    border: 1px solid rgb(var(--slate-300));
+    background-color: rgb(var(--surface));
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+    color: rgb(var(--slate-700));
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field:hover {
+    border-color: rgb(var(--slate-400));
+  }
+  .field:focus {
+    outline: none;
+    border-color: rgb(var(--brand-500));
+    box-shadow: 0 0 0 3px rgb(var(--brand-500) / 0.2);
+  }
+  select.field {
+    appearance: none;
+    padding-left: 2rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    border-radius: 8px;
+    border: 1px solid rgb(var(--line));
+    background-color: rgb(var(--surface));
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+    color: rgb(var(--slate-600));
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .btn:hover {
+    background-color: rgb(var(--slate-100));
+    color: rgb(var(--slate-800));
+  }
+  .btn-primary {
+    border-color: transparent;
+    background-color: rgb(var(--accent));
+    color: #fff;
+    font-weight: 500;
+  }
+  .btn-primary:hover {
+    background-color: rgb(var(--accent-hover));
+    color: #fff;
+  }
+
+  /* מספרים: ספרות ברוחב אחיד, וסימן המינוס נשאר לפני המספר גם בתוך טקסט עברי */
+  .num {
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: plaintext;
+  }
+
+  .fade-in {
+    animation: fade-in 0.18s ease-out;
+  }
+  .dialog-in {
+    animation: dialog-in 0.2s ease-out;
+  }
+  .skeleton {
+    border-radius: 12px;
+    background-color: rgb(var(--slate-200));
+    animation: pulse-soft 1.4s ease-in-out infinite;
+  }
+}
+
+/* Recharts בתוך מסמך RTL: הציור עצמו נשאר משמאל לימין, אחרת תוויות הציר עולות
+   על העמודות. המקרא וחלונית הריחוף נשארים מימין לשמאל. */
+.recharts-wrapper {
+  direction: ltr;
+}
+.recharts-legend-wrapper {
+  direction: rtl;
+}
+.recharts-legend-item .recharts-surface {
+  margin: 0 0 0 6px !important;
+}
+.recharts-legend-item-text {
+  color: rgb(var(--slate-600)) !important;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes pulse-soft {
+  50% { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
